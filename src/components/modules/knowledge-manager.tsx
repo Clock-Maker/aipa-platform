@@ -3,6 +3,7 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuthContext } from "@/components/auth/auth-context";
+import Badge from "@/components/ui/badge";
 import FeedbackBanner from "@/components/ui/feedback-banner";
 import PageHeader from "@/components/ui/page-header";
 import EmptyState from "@/components/ui/empty-state";
@@ -21,9 +22,27 @@ type KnowledgeEntry = {
   updatedAt: string;
 };
 
+type KnowledgeIntelligenceHit = {
+  id: string;
+  title: string;
+  category: string;
+  tags: string | null;
+  reference: string | null;
+  updatedAt: string;
+  snippet: string;
+  score: number;
+  matchedTerms: string[];
+  href: string;
+};
+
 type KnowledgeListPayload = ApiErrorPayload & {
   entries?: KnowledgeEntry[];
   pagination?: PaginationPayload;
+};
+
+type KnowledgeIntelligencePayload = ApiErrorPayload & {
+  query?: string;
+  hits?: KnowledgeIntelligenceHit[];
 };
 
 const initialForm = {
@@ -48,6 +67,11 @@ export default function KnowledgeManager() {
   const [success, setSuccess] = useState<string | null>(null);
   const [form, setForm] = useState(initialForm);
   const [submitting, setSubmitting] = useState(false);
+
+  const [intelligenceQuery, setIntelligenceQuery] = useState("");
+  const [intelligenceHits, setIntelligenceHits] = useState<KnowledgeIntelligenceHit[]>([]);
+  const [intelligenceLoading, setIntelligenceLoading] = useState(false);
+  const [intelligenceError, setIntelligenceError] = useState<string | null>(null);
 
   const loadEntries = useCallback(
     async (overrides: { category?: string; q?: string; page?: number } = {}) => {
@@ -87,6 +111,38 @@ export default function KnowledgeManager() {
   useEffect(() => {
     void loadEntries();
   }, [loadEntries]);
+
+  const runIntelligenceSearch = async () => {
+    const query = intelligenceQuery.trim();
+
+    if (query.length < 3) {
+      setIntelligenceError("Informe pelo menos 3 caracteres para busca inteligente.");
+      return;
+    }
+
+    setIntelligenceLoading(true);
+    setIntelligenceError(null);
+
+    try {
+      const params = new URLSearchParams({ q: query, limit: "6" });
+      const response = await fetch(`/api/intelligence/knowledge-search?${params.toString()}`, {
+        cache: "no-store",
+      });
+
+      const data = await readJson<KnowledgeIntelligencePayload>(response);
+
+      if (!response.ok) {
+        setIntelligenceError(apiErrorMessage(data, "Falha ao executar busca inteligente."));
+        return;
+      }
+
+      setIntelligenceHits(data?.hits ?? []);
+    } catch {
+      setIntelligenceError("Falha ao executar busca inteligente.");
+    } finally {
+      setIntelligenceLoading(false);
+    }
+  };
 
   const onCreate = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -189,6 +245,64 @@ export default function KnowledgeManager() {
       {!canDelete ? (
         <p className="permission-note">Perfil atual sem permissao de exclusao para knowledge base.</p>
       ) : null}
+
+      <section className="list-card">
+        <div className="page-header">
+          <h3>Busca Inteligente</h3>
+          <Badge label="Intelligence Layer v1" tone="success" />
+        </div>
+        <p className="muted small" style={{ marginTop: 6 }}>
+          Recuperacao contextual por relevancia semantica leve para acelerar consulta tecnica.
+        </p>
+
+        <div className="table-toolbar" style={{ marginTop: 12, justifyContent: "flex-start" }}>
+          <input
+            value={intelligenceQuery}
+            onChange={(event) => setIntelligenceQuery(event.target.value)}
+            placeholder="Ex.: meteo degradada, alternado, briefing de saida"
+          />
+          <button type="button" className="button primary" onClick={() => void runIntelligenceSearch()}>
+            Buscar inteligencia
+          </button>
+          <button
+            type="button"
+            className="button ghost small"
+            onClick={() => {
+              setIntelligenceQuery("");
+              setIntelligenceHits([]);
+              setIntelligenceError(null);
+            }}
+          >
+            Limpar
+          </button>
+        </div>
+
+        <FeedbackBanner tone="error" message={intelligenceError} />
+
+        {intelligenceLoading ? <p className="muted">Processando busca inteligente...</p> : null}
+
+        {!intelligenceLoading && intelligenceHits.length > 0 ? (
+          <div className="intelligence-grid" style={{ marginTop: 10 }}>
+            {intelligenceHits.map((hit) => (
+              <article key={hit.id} className="intelligence-card">
+                <div className="page-header">
+                  <h4>
+                    <Link href={hit.href}>{hit.title}</Link>
+                  </h4>
+                  <Badge label={`Score ${hit.score}`} tone="warning" />
+                </div>
+                <p className="muted small">{hit.category}</p>
+                <p className="muted" style={{ marginTop: 6 }}>
+                  {clipText(hit.snippet, 190)}
+                </p>
+                <p className="muted small" style={{ marginTop: 8 }}>
+                  Termos: {hit.matchedTerms.length > 0 ? hit.matchedTerms.join(", ") : "sem termos explicitos"}
+                </p>
+              </article>
+            ))}
+          </div>
+        ) : null}
+      </section>
 
       <section className="form-card">
         <h3>Novo Documento Tecnico</h3>

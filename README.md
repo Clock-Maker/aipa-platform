@@ -21,11 +21,12 @@ Importante: AIPA e um sistema de **decision support**. Ele **nao** controla aero
 - Auth: JWT com `jose`.
 - Estilo: CSS custom com linguagem visual tecnica/cockpit-inspired.
 
-## Arquitetura
+## Arquitetura Atual
 
 - `src/app`: paginas e APIs.
 - `src/components`: layout, formularios, UI e modulos de produto.
 - `src/lib`: dominio, validacoes, auth, autorizacao, contratos, utilitarios e services.
+- `src/lib/intelligence`: camada de recuperacao e ranking contextual.
 - `prisma`: schema e seed.
 - `scripts`: setup local e inicializacao de banco.
 
@@ -36,38 +37,53 @@ Principios usados:
 - componentes reutilizaveis para consistencia de UX;
 - estrutura pronta para crescimento incremental.
 
+## Arquitetura Incremental de Maturidade
+
+### 1) Product Hardening (estado atual)
+
+- RBAC base por permissao com papeis `ADMIN` e `ANALYST`.
+- API protegida por permissao (`requireApiPermission`).
+- Erros padronizados (`error` + `details`) e 500 sem leak tecnico.
+- Paginacao em listagens principais.
+- Rate limit de login em memoria.
+
+### 2) Intelligence Layer (estado atual + nova fase)
+
+- Busca inteligente da knowledge base com ranking por relevancia e termos expandidos.
+- Assistente conectado a dados reais (knowledge + incidentes + checklists).
+- Respostas com referencias internas clicaveis e nivel de confianca.
+- Mantido posicionamento de apoio operacional (sem automacao de controle).
+
+### 3) Future Safety Reasoning Layer (proxima fase)
+
+- explicabilidade formal de recomendacoes (rationale estruturado);
+- guardrails de politica operacional por cenario;
+- trilha de decisao/auditoria por recomendacao;
+- avaliacao de risco por contexto operacional (sem executar acoes autonomas).
+
+## Intelligence Layer v1 (implementado)
+
+Feature de maior alavancagem escolhida: **busca inteligente na knowledge base + assistente conectado a dados reais**.
+
+Motivacao:
+
+- alto valor percebido no produto;
+- baixo risco arquitetural (usa stack atual);
+- base direta para evolucao futura (RAG, safety reasoning, explainability).
+
+Principais entregas:
+
+- novo endpoint: `GET /api/intelligence/knowledge-search?q=...&limit=...`;
+- novo modulo de inteligencia em `src/lib/intelligence/*`;
+- assistente agora usa recuperacao contextual para responder;
+- knowledge base ganhou painel de busca inteligente por relevancia.
+
 ## Decisoes Tecnicas Chave
 
-- RBAC inicial por permissao com papeis `ADMIN` e `ANALYST`.
-- Rotas protegidas por permissao (`requireApiPermission`) em vez de apenas autenticacao.
-- Modelo de erro padronizado para API (`error` + `details` opcional).
-- Hardening de erro interno: mensagens 500 genericas para evitar vazamento de detalhe tecnico.
-- Paginacao padrao nas listagens principais (`page`, `limit`, `total`, `totalPages`).
-- Servico dedicado para agregacao do dashboard (`src/lib/services/dashboard-service.ts`).
-- Limite de tentativas de login em memoria por janela de tempo.
-
-## Auditoria e Hardening (Deep Engineering Pass)
-
-Melhorias implementadas nesta fase:
-
-- Revisao de autenticacao e seguranca:
-  - validacao de papel de usuario no JWT;
-  - preparacao para segredo seguro em producao;
-  - protecao de brute force no login (rate limit).
-- Endurecimento de API:
-  - padronizacao de autorizacao por permissao;
-  - paginação em `checklists`, `incidents`, `knowledge` e `briefings`;
-  - tratamento de erro contextual em todas as rotas criticas.
-- RBAC tambem na interface:
-  - base de contexto de auth no frontend (`AuthProvider`);
-  - acoes destrutivas ocultas quando perfil nao possui permissao de delete.
-- UX de confiabilidade:
-  - banners de erro/sucesso reutilizaveis e acessiveis;
-  - mensagens de erro vindas da API exibidas de forma consistente;
-  - estados vazios, loading e feedback mais uniformes.
-- Acessibilidade e navegacao:
-  - `aria-current` em links ativos;
-  - foco visivel em controles interativos.
+- Recuperacao hibrida local (tokenizacao, expansao de termos, ranking em memoria).
+- Sem dependencia de servicos pagos/externos na fase atual.
+- Contratos tipados para referencias e resultados de inteligencia.
+- Fallback seguro para resposta assistiva quando nao ha contexto relevante.
 
 ## Como Rodar Localmente
 
@@ -150,7 +166,7 @@ npm run build
 
 - trilha de auditoria detalhada por entidade;
 - RBAC completo com escopos por modulo/acao e perfis customizados;
-- integracao com fontes externas (meteo, NOTAM, OCC);
+- migracao opcional de SQLite para PostgreSQL quando houver multi-tenant/concurrency maior;
 - assistente com RAG e contexto documental versionado;
 - observabilidade tecnica (eventos, metricas e tracing);
 - testes automatizados (unitarios, integracao e E2E).

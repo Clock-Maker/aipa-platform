@@ -55,6 +55,11 @@ export const assistantPromptSchema = z.object({
   context: optionalText(120),
 });
 
+export const intelligenceSearchQuerySchema = z.object({
+  q: requiredText(3, 200),
+  limit: z.coerce.number().int().min(1).max(20).default(6),
+});
+
 export const loginSchema = z.object({
   email: z.string().trim().email(),
   password: z.string().min(8).max(128),

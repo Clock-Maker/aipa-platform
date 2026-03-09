@@ -1,12 +1,12 @@
-import type { NextRequest } from "next/server";
+﻿import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import {
   apiError,
   handleUnexpectedApiError,
   requireApiPermission,
 } from "@/lib/api-helpers";
-import { buildMockAssistantResponse } from "@/lib/assistant";
 import { db } from "@/lib/db";
+import { generateOperationalAssistantResponse } from "@/lib/intelligence/assistant-response";
 import { assistantPromptSchema } from "@/lib/validations";
 
 export async function GET(request: NextRequest) {
@@ -44,18 +44,33 @@ export async function POST(request: NextRequest) {
       return apiError("Pergunta invalida.", 400);
     }
 
-    const answer = buildMockAssistantResponse(parsed.data.question);
+    const intelligence = await generateOperationalAssistantResponse(
+      parsed.data.question,
+      parsed.data.context ?? null,
+    );
 
     const interaction = await db.assistantInteraction.create({
       data: {
         question: parsed.data.question,
-        answer,
+        answer: intelligence.answer,
         context: parsed.data.context ?? null,
         userId: authResult.session.userId,
       },
     });
 
-    return NextResponse.json({ interaction }, { status: 201 });
+    return NextResponse.json(
+      {
+        interaction: {
+          ...interaction,
+          references: intelligence.references,
+          intelligence: {
+            mode: intelligence.mode,
+            confidence: intelligence.confidence,
+          },
+        },
+      },
+      { status: 201 },
+    );
   } catch (error) {
     return handleUnexpectedApiError(error, "assistant.messages.post");
   }

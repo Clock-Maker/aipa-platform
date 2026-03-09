@@ -1,9 +1,22 @@
-"use client";
+﻿"use client";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import EmptyState from "@/components/ui/empty-state";
+import FeedbackBanner from "@/components/ui/feedback-banner";
 import PageHeader from "@/components/ui/page-header";
+import type { ApiErrorPayload } from "@/lib/contracts";
 import { formatDateTime } from "@/lib/format";
+import { apiErrorMessage, readJson } from "@/lib/http-client";
+
+type InteractionReference = {
+  kind: "KNOWLEDGE" | "INCIDENT" | "CHECKLIST";
+  id: string;
+  title: string;
+  href: string;
+  snippet: string;
+  score: number;
+};
 
 type Interaction = {
   id: string;
@@ -11,6 +24,11 @@ type Interaction = {
   answer: string;
   context: string | null;
   createdAt: string;
+  references?: InteractionReference[];
+  intelligence?: {
+    mode: "RETRIEVAL" | "FALLBACK";
+    confidence: "LOW" | "MEDIUM" | "HIGH";
+  };
 };
 
 const quickPrompts = [
@@ -41,14 +59,14 @@ export default function AssistantPanel() {
 
     try {
       const response = await fetch("/api/assistant/messages", { cache: "no-store" });
-      const data = (await response.json()) as { interactions?: Interaction[]; error?: string };
+      const data = await readJson<{ interactions?: Interaction[] } & ApiErrorPayload>(response);
 
       if (!response.ok) {
-        setError(data.error ?? "Falha ao carregar historico do assistente.");
+        setError(apiErrorMessage(data, "Falha ao carregar historico do assistente."));
         return;
       }
 
-      setInteractions(data.interactions ?? []);
+      setInteractions(data?.interactions ?? []);
       setError(null);
     } catch {
       setError("Falha ao carregar historico do assistente.");
@@ -80,11 +98,11 @@ export default function AssistantPanel() {
         body: JSON.stringify({ question: normalizedQuestion, context: context.trim() || null }),
       });
 
-      const data = (await response.json()) as { interaction?: Interaction; error?: string };
-      const interaction = data.interaction;
+      const data = await readJson<{ interaction?: Interaction } & ApiErrorPayload>(response);
+      const interaction = data?.interaction;
 
       if (!response.ok || !interaction) {
-        setError(data.error ?? "Nao foi possivel processar a pergunta no momento.");
+        setError(apiErrorMessage(data, "Nao foi possivel processar a pergunta no momento."));
         return;
       }
 
@@ -101,14 +119,14 @@ export default function AssistantPanel() {
     <div className="module-surface">
       <PageHeader
         title="Assistente Inteligente Contextual"
-        description="Consulta assistiva para apoio operacional. As respostas sao informacionais e nao substituem SOP, QRH ou decisao da tripulacao."
+        description="Consulta assistiva com recuperacao de contexto real dos dados internos do AIPA. Nao substitui SOP, QRH ou decisao da tripulacao."
       />
 
       <div className="list-split">
         <section className="chat-card">
           <h3>Painel de Consulta</h3>
           <p className="muted small" style={{ marginTop: 6 }}>
-            Simulacao preparada para futura integracao com modelos e contexto operacional real.
+            Intelligence Layer v1: respostas com referencias reais de knowledge base, ocorrencias e checklists.
           </p>
 
           <div className="suggestion-grid" style={{ marginTop: 12 }}>
@@ -152,11 +170,9 @@ export default function AssistantPanel() {
             </button>
           </form>
 
-          {error ? (
-            <p className="error" style={{ marginTop: 10 }}>
-              {error}
-            </p>
-          ) : null}
+          <div style={{ marginTop: 10 }}>
+            <FeedbackBanner tone="error" message={error} />
+          </div>
         </section>
 
         <section className="chat-card">
@@ -185,7 +201,21 @@ export default function AssistantPanel() {
                 </div>
                 <div className="chat-item assistant">
                   <p className="muted small">AIPA Assistente</p>
-                  <p>{entry.answer}</p>
+                  <p style={{ whiteSpace: "pre-line" }}>{entry.answer}</p>
+
+                  {entry.references && entry.references.length > 0 ? (
+                    <div className="assistant-sources">
+                      <p className="muted small">Fontes internas relacionadas</p>
+                      <ul className="source-list">
+                        {entry.references.map((source) => (
+                          <li key={`${entry.id}-${source.kind}-${source.id}`}>
+                            <Link href={source.href}>{source.title}</Link>
+                            <span className="muted small"> ({source.kind})</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
                 </div>
               </div>
             ))}
