@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+﻿import { spawn } from "node:child_process";
 
 const npmCommand = process.platform === "win32" ? "npm.cmd" : "npm";
 
@@ -28,11 +28,14 @@ async function main() {
   console.log("[AIPA] Inicializando banco local...");
   await run(npmCommand, ["run", "db:init"]);
 
-  console.log("[AIPA] Carregando dados demo...");
+  console.log("[AIPA] Carregando dados base do produto...");
   await run(npmCommand, ["run", "db:seed"]);
 
+  console.log("[AIPA] Executando ingestao aeronautica local...");
+  await run(npmCommand, ["run", "data:ingest"]);
+
   console.log("[AIPA] Setup local concluido.");
-  console.log("[AIPA] Proximo passo: npm run dev (ou npm.cmd run dev no PowerShell).");
+  console.log("[AIPA] Proximo passo: npm run dev (ou npm.cmd run dev no PowerShell).\n");
 }
 
 main().catch((error) => {

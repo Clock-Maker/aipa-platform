@@ -1,0 +1,41 @@
+{
+  "datasetKey": "AIRPORT_CONSTRAINTS",
+  "records": [
+    {
+      "recordKey": "SBGR-10R-28L",
+      "effectiveFrom": "2026-01-01T00:00:00.000Z",
+      "payload": {
+        "airportIcao": "SBGR",
+        "runway": "10R/28L",
+        "crosswindLimitKt": 33,
+        "tailwindLimitKt": 10,
+        "contaminatedRunwayFactor": 1.18,
+        "remarks": "Aumentar margem quando braking action reportada for MEDIUM-POOR."
+      }
+    },
+    {
+      "recordKey": "SBPA-11-29",
+      "effectiveFrom": "2026-01-01T00:00:00.000Z",
+      "payload": {
+        "airportIcao": "SBPA",
+        "runway": "11/29",
+        "crosswindLimitKt": 28,
+        "tailwindLimitKt": 8,
+        "contaminatedRunwayFactor": 1.22,
+        "remarks": "Monitorar tendencia de chuva intensa e risco de standing water."
+      }
+    },
+    {
+      "recordKey": "SBRJ-02R-20L",
+      "effectiveFrom": "2026-01-01T00:00:00.000Z",
+      "payload": {
+        "airportIcao": "SBRJ",
+        "runway": "02R/20L",
+        "crosswindLimitKt": 25,
+        "tailwindLimitKt": 7,
+        "contaminatedRunwayFactor": 1.25,
+        "remarks": "Planejar alternado conservador em cenario de teto baixo e chuva persistente."
+      }
+    }
+  ]
+}

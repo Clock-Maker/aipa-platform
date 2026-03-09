@@ -17,8 +17,20 @@
 
 - Regras de dominio e services em `src/lib`.
 - Intelligence layer em `src/lib/intelligence`.
+- Ingestion layer em `data/aviation` + `scripts/ingest-aviation-data.mjs`.
 - Components reutilizaveis em `src/components/ui`.
 - APIs devem usar helpers de sessao/permissao e tratamento padronizado de erro.
+
+## Data ingestion conventions
+
+- Manifest versionado: `data/aviation/manifest.v1.json`.
+- Tipos de fonte aceitos nesta fase:
+  - `EDITORIAL_MANUAL`
+  - `STRUCTURED_DATASET`
+  - `OPERATIONAL_RULESET`
+  - `INCIDENT_CORPUS`
+- Todo pacote deve declarar `provenance` e `version`.
+- Quando os dados forem sinteticos, marcar explicitamente `DEMO_SYNTHETIC`.
 
 ## Quality gates
 
@@ -29,6 +41,14 @@ npm.cmd run lint
 npm.cmd run build
 ```
 
+Quando houver mudanca de schema/dados:
+
+```powershell
+npm.cmd run db:push
+npm.cmd run db:seed
+npm.cmd run data:ingest
+```
+
 ## Git checkpoints
 
 - Criar checkpoint antes de mudancas grandes.
@@ -36,11 +56,11 @@ npm.cmd run build
   - `checkpoint: pre-<feature>`
   - `feat: <feature>`
 
-## Current intelligence layer
+## Current intelligence scope
 
-- Busca inteligente da knowledge base por relevancia local.
-- Assistente conectado a knowledge, incidents e checklists.
-- Resposta com referencias internas e confianca.
+- Busca inteligente de knowledge editorial/manual.
+- Assistente com contexto de knowledge, incidentes, checklists, regras, datasets e corpus.
+- Resposta com referencias internas, confianca e sinais de regra.
 
 ## Next recommended tracks
 

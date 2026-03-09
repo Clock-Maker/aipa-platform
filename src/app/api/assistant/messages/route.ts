@@ -66,6 +66,9 @@ export async function POST(request: NextRequest) {
           intelligence: {
             mode: intelligence.mode,
             confidence: intelligence.confidence,
+            safetySignals: intelligence.safetySignals,
+            datasetInsights: intelligence.datasetInsights,
+            corpusInsights: intelligence.corpusInsights,
           },
         },
       },

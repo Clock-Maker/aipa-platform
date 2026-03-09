@@ -1,8 +1,8 @@
-﻿# AIPA Plan - Next Maturity Phase
+﻿# AIPA Plan - Maturity Roadmap
 
 ## Objective
 
-Evoluir o AIPA para uma base de "Intelligence Layer" sem sair do posicionamento de decision support.
+Evoluir o AIPA para uma base de Intelligence Layer robusta, mantendo o posicionamento de decision support.
 
 ## Milestone M0 - Baseline and Checkpoint
 
@@ -10,13 +10,13 @@ Status: completed
 
 Acceptance criteria:
 
-- repositorio auditado e arquitetura atual mapeada;
-- checkpoint Git criado antes de mudancas grandes.
+- arquitetura auditada;
+- checkpoint Git antes das mudancas grandes.
 
-Validation commands:
+Validation:
 
 ```powershell
-"C:\Program Files\Git\cmd\git.exe" log --oneline -n 3
+"C:\Program Files\Git\cmd\git.exe" log --oneline -n 5
 ```
 
 ## Milestone M1 - Product Hardening
@@ -25,12 +25,11 @@ Status: completed
 
 Acceptance criteria:
 
-- RBAC por permissao consistente em API e UI;
+- RBAC base consistente em API/UI;
 - erros e feedbacks padronizados;
-- paginacao nas listagens principais;
-- lint e build verdes.
+- paginacao principal ativa.
 
-Validation commands:
+Validation:
 
 ```powershell
 npm.cmd run lint
@@ -43,47 +42,72 @@ Status: completed
 
 Scope:
 
-- busca inteligente da knowledge base por relevancia;
-- assistente conectado a dados reais (knowledge, incidentes, checklists);
-- referencias internas exibidas na resposta.
+- busca inteligente de knowledge base;
+- assistente conectado a dados reais internos.
 
 Acceptance criteria:
 
-- endpoint de busca inteligente funcionando com validacao de parametros;
-- assistente retorna resposta com referencias quando houver contexto;
-- sem regressao de UX nos modulos existentes;
-- lint e build verdes.
+- endpoint de busca inteligente funcionando;
+- assistente com referencias internas e confianca.
 
-Validation commands:
+Validation:
 
 ```powershell
 npm.cmd run lint
 npm.cmd run build
 ```
 
+## Milestone M3 - Aviation Ingestion Layer v1
+
+Status: completed
+
+Scope:
+
+- estrategia de ingestao local versionada por manifest;
+- separacao explicita de editorial/manual, datasets, regras e corpus;
+- entidades de catalogo e trilha de ingestao.
+
+Acceptance criteria:
+
+- schema com entidades de ingestao e dominio aeronautico;
+- script `data:ingest` funcional;
+- `setup:local` incorporando ingestao;
+- dados demonstrativos realistas carregados localmente.
+
+Validation:
+
+```powershell
+npm.cmd run db:push
+npm.cmd run db:seed
+npm.cmd run data:ingest
+npm.cmd run setup:local
+npm.cmd run lint
+npm.cmd run build
+```
+
 Manual checks:
 
-1. acessar `/knowledge` e usar "Busca Inteligente" com query de 3+ caracteres;
-2. acessar `/assistant`, enviar pergunta operacional e verificar fontes internas na resposta;
-3. validar que o texto continua explicitamente assistivo (sem automacao de controle).
+1. acessar `/knowledge` e executar "Busca Inteligente";
+2. acessar `/assistant` e validar respostas com sinais de regra/datasets/corpus;
+3. confirmar mensagens de decision support.
 
-## Milestone M3 - Safety Reasoning Prep (next)
+## Milestone M4 - Future Safety Reasoning Layer
 
 Status: pending
 
 Scope sugerido:
 
 - rationale estruturado por recomendacao;
-- politica/guardrails por tipo de consulta;
-- trilha de auditoria para recomendacoes emitidas.
+- guardrails por tipo de consulta operacional;
+- trilha de auditoria por resposta do assistente.
 
 Acceptance criteria:
 
-- cada resposta com rationale estruturado e score de confianca explicado;
-- logs de recomendacao com fonte e timestamp;
+- recomendacoes com explicabilidade por regra/sinal;
+- logs rastreaveis de recomendacao e contexto;
 - testes de regressao dos guardrails.
 
-Validation commands:
+Validation:
 
 ```powershell
 npm.cmd run lint

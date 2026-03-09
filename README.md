@@ -4,14 +4,14 @@ AIPA (AI Pilot Assistance) e uma plataforma de apoio operacional e informacional
 
 Importante: AIPA e um sistema de **decision support**. Ele **nao** controla aeronaves e **nao** substitui julgamento tecnico da tripulacao.
 
-## Visao de Produto (MVP)
+## Visao de Produto
 
 - Dashboard operacional com score de prontidao.
 - Assistente contextual com historico rastreavel.
-- CRUD completo de checklists, ocorrencias, knowledge base e briefings/notes.
+- CRUD de checklists, ocorrencias, knowledge base e briefings/notes.
 - Autenticacao local com sessao segura via cookie `httpOnly`.
 - Persistencia local com SQLite + Prisma.
-- Base preparada para evolucao de integracoes e analytics.
+- Camada de inteligencia conectada a dados internos.
 
 ## Stack
 
@@ -26,64 +26,109 @@ Importante: AIPA e um sistema de **decision support**. Ele **nao** controla aero
 - `src/app`: paginas e APIs.
 - `src/components`: layout, formularios, UI e modulos de produto.
 - `src/lib`: dominio, validacoes, auth, autorizacao, contratos, utilitarios e services.
-- `src/lib/intelligence`: camada de recuperacao e ranking contextual.
+- `src/lib/intelligence`: recuperacao contextual, ranking, composicao de resposta assistiva.
 - `prisma`: schema e seed.
-- `scripts`: setup local e inicializacao de banco.
+- `data/aviation`: manifest e pacotes de dados para ingestao local.
+- `scripts`: setup local, inicializacao de banco e ingestao.
 
-Principios usados:
+## Separacao de Dominios de Conhecimento Aeronautico
 
-- tipagem forte e validacao na borda;
-- separacao clara entre UI, regras e persistencia;
-- componentes reutilizaveis para consistencia de UX;
-- estrutura pronta para crescimento incremental.
+AIPA separa as fontes em quatro camadas distintas:
 
-## Arquitetura Incremental de Maturidade
+1. **Knowledge base editorial/manual**
+- Conteudo textual curado por produto/ops.
+- Armazenamento: `KnowledgeEntry` (`knowledgeClass = EDITORIAL | MANUAL`).
+- Uso: consulta contextual, referencia operacional e explicacao para assistente.
 
-### 1) Product Hardening (estado atual)
+2. **Datasets estruturados**
+- Registros tabulares/JSON por chave de dataset e `recordKey`.
+- Armazenamento: `StructuredDatasetRecord` + catalogo `DataSourceCatalog`.
+- Uso: sinais objetivos para restricoes, minima, parametros e comparativos.
 
-- RBAC base por permissao com papeis `ADMIN` e `ANALYST`.
-- API protegida por permissao (`requireApiPermission`).
-- Erros padronizados (`error` + `details`) e 500 sem leak tecnico.
-- Paginacao em listagens principais.
-- Rate limit de login em memoria.
+3. **Regras operacionais**
+- Regras acionaveis com trigger e recomendacao.
+- Armazenamento: `OperationalRule`.
+- Uso: gerar safety signals e preparar futura camada de reasoning/guardrails.
 
-### 2) Intelligence Layer (estado atual + nova fase)
+4. **Incident/occurrence corpora**
+- Corpus historico de licoes e padroes de evento.
+- Armazenamento: `OccurrenceCorpusEntry`.
+- Uso: enriquecer resposta com licoes aprendidas e contexto de risco.
 
-- Busca inteligente da knowledge base com ranking por relevancia e termos expandidos.
-- Assistente conectado a dados reais (knowledge + incidentes + checklists).
-- Respostas com referencias internas clicaveis e nivel de confianca.
-- Mantido posicionamento de apoio operacional (sem automacao de controle).
+## Entidades de Dados (nova fase)
 
-### 3) Future Safety Reasoning Layer (proxima fase)
+- `DataSourceCatalog`: catalogo de fontes importadas (tipo, versao, formato, checksum, proveniencia).
+- `IngestionRun`: trilha de execucao de ingestao (pipeline, status, resumo, erro).
+- `KnowledgeEntry` (expandido): `knowledgeClass`, `documentVersion`, `sourceCatalogId`.
+- `StructuredDatasetRecord`: dados estruturados com `datasetKey`, `recordKey`, `payload`.
+- `OperationalRule`: regras operacionais versionadas.
+- `OccurrenceCorpusEntry`: entradas de corpus de ocorrencias para aprendizado operacional.
 
-- explicabilidade formal de recomendacoes (rationale estruturado);
-- guardrails de politica operacional por cenario;
-- trilha de decisao/auditoria por recomendacao;
-- avaliacao de risco por contexto operacional (sem executar acoes autonomas).
+## Estrategia de Ingestao Local (v1)
 
-## Intelligence Layer v1 (implementado)
+### Formato e versionamento
 
-Feature de maior alavancagem escolhida: **busca inteligente na knowledge base + assistente conectado a dados reais**.
+- Manifest versionado: `data/aviation/manifest.v1.json`.
+- Cada fonte define: `key`, `type`, `version`, `format`, `provenance`, `file`.
+- `DataSourceCatalog` usa chave composta (`sourceKey`, `version`) para rastrear versoes.
+- `IngestionRun` registra sucesso/falha e resumo de quantidades importadas.
 
-Motivacao:
+### Tipos aceitos nesta fase
 
-- alto valor percebido no produto;
-- baixo risco arquitetural (usa stack atual);
-- base direta para evolucao futura (RAG, safety reasoning, explainability).
+- `EDITORIAL_MANUAL` (`knowledge/*.json`)
+- `STRUCTURED_DATASET` (`datasets/*.json`)
+- `OPERATIONAL_RULESET` (`rules/*.json`)
+- `INCIDENT_CORPUS` (`corpora/*.json`)
 
-Principais entregas:
+### Pipeline
 
-- novo endpoint: `GET /api/intelligence/knowledge-search?q=...&limit=...`;
-- novo modulo de inteligencia em `src/lib/intelligence/*`;
-- assistente agora usa recuperacao contextual para responder;
-- knowledge base ganhou painel de busca inteligente por relevancia.
+1. ler manifest;
+2. registrar `IngestionRun` como `RUNNING`;
+3. importar cada fonte por tipo;
+4. atualizar `DataSourceCatalog.records` + `checksum`;
+5. finalizar run como `SUCCESS` ou `FAILED`.
 
-## Decisoes Tecnicas Chave
+Script principal:
 
-- Recuperacao hibrida local (tokenizacao, expansao de termos, ranking em memoria).
-- Sem dependencia de servicos pagos/externos na fase atual.
-- Contratos tipados para referencias e resultados de inteligencia.
-- Fallback seguro para resposta assistiva quando nao ha contexto relevante.
+- `scripts/ingest-aviation-data.mjs`
+
+Comando:
+
+```powershell
+npm.cmd run data:ingest
+```
+
+## Dados Aeronauticos desta fase (importante)
+
+Os arquivos em `data/aviation/*` sao **dados demonstrativos sinteticos e curados**, inspirados em padroes publicos do dominio aeronautico, para desenvolvimento local.
+
+- Nao sao publicacao oficial de autoridade aeronautica.
+- Nao devem ser usados em operacao real.
+
+## Intelligence Layer (conexao implementada)
+
+- Busca inteligente local por relevancia para knowledge base.
+- Assistente contextual conectado a:
+  - knowledge editorial/manual;
+  - incidentes operacionais do produto;
+  - checklists;
+  - regras operacionais (`OperationalRule`);
+  - datasets estruturados (`StructuredDatasetRecord`);
+  - corpus de ocorrencias (`OccurrenceCorpusEntry`).
+- Resposta inclui:
+  - referencias internas clicaveis;
+  - confianca (`LOW | MEDIUM | HIGH`);
+  - safety signals por regra;
+  - insights de datasets e corpus.
+
+## Future Safety Reasoning Layer (preparado)
+
+A modelagem atual habilita evolucao para:
+
+- guardrails de politica por cenario;
+- rationale estruturado por regra acionada;
+- trilha de auditoria de recomendacoes;
+- score explicavel de risco/contexto.
 
 ## Como Rodar Localmente
 
@@ -104,29 +149,16 @@ npm.cmd run dev
 
 Aplicacao: [http://localhost:3000](http://localhost:3000)
 
-### Opcional: liberar scripts apenas para a sessao atual
+### Setup local executa
 
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-```
-
-### Fluxo alternativo (manual)
-
-```bash
-npm install
-npm run db:init
-npm run db:seed
-npm run dev
-```
+- `db:init`
+- `db:seed`
+- `data:ingest`
 
 ### Credenciais demo
 
-- Admin:
-  - Email: `admin@aipa.local`
-  - Senha: `AipaDemo@2026`
-- Ops Analyst:
-  - Email: `ops@aipa.local`
-  - Senha: `AipaDemo@2026`
+- Admin: `admin@aipa.local` / `AipaDemo@2026`
+- Ops Analyst: `ops@aipa.local` / `AipaDemo@2026`
 
 Observacao: o perfil `ANALYST` nao possui exclusao de registros nesta fase.
 
@@ -138,20 +170,11 @@ Observacao: o perfil `ANALYST` nao possui exclusao de registros nesta fase.
 - `npm run lint`: lint.
 - `npm run clean:next`: limpa artefatos locais de build.
 - `npm run db:init`: inicializa schema local.
-- `npm run db:seed`: popula dados demo.
-- `npm run setup:local`: setup local rapido (db:init + db:seed).
+- `npm run db:seed`: popula dados base do produto.
+- `npm run data:ingest`: importa pacote aeronautico local versionado.
+- `npm run setup:local`: setup local completo (`db:init + db:seed + data:ingest`).
 - `npm run db:push`: push do schema Prisma.
 - `npm run db:studio`: Prisma Studio.
-
-## Dados Demo (Portfolio)
-
-O seed inclui dados operacionais mais realistas:
-
-- checklists por fase (pre-flight, post-flight, emergency, maintenance, general);
-- incidentes com severidades e status variados (incluindo cenario critico aberto);
-- base tecnica com procedimentos, CRM, planejamento e engenharia;
-- briefings/notas de janelas operacionais reais;
-- historico de interacoes do assistente contextual.
 
 ## Validacao de Qualidade
 
@@ -164,11 +187,10 @@ npm run build
 
 ## Estrada de Evolucao
 
-- trilha de auditoria detalhada por entidade;
-- RBAC completo com escopos por modulo/acao e perfis customizados;
-- migracao opcional de SQLite para PostgreSQL quando houver multi-tenant/concurrency maior;
-- assistente com RAG e contexto documental versionado;
-- observabilidade tecnica (eventos, metricas e tracing);
+- ingestao incremental com diff e soft-deprecate de versoes antigas;
+- trilha de auditoria detalhada por entidade e recomendacao;
+- RBAC configuravel por perfil no banco;
+- migracao opcional para PostgreSQL quando houver necessidade de escala/concurrency;
 - testes automatizados (unitarios, integracao e E2E).
 
 ## Posicionamento Final

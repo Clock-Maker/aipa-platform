@@ -5,6 +5,7 @@ import Link from "next/link";
 import EmptyState from "@/components/ui/empty-state";
 import FeedbackBanner from "@/components/ui/feedback-banner";
 import PageHeader from "@/components/ui/page-header";
+import Badge from "@/components/ui/badge";
 import type { ApiErrorPayload } from "@/lib/contracts";
 import { formatDateTime } from "@/lib/format";
 import { apiErrorMessage, readJson } from "@/lib/http-client";
@@ -18,6 +19,14 @@ type InteractionReference = {
   score: number;
 };
 
+type SafetySignal = {
+  ruleCode: string;
+  title: string;
+  severityHint: string;
+  recommendation: string;
+  matchScore: number;
+};
+
 type Interaction = {
   id: string;
   question: string;
@@ -28,6 +37,9 @@ type Interaction = {
   intelligence?: {
     mode: "RETRIEVAL" | "FALLBACK";
     confidence: "LOW" | "MEDIUM" | "HIGH";
+    safetySignals?: SafetySignal[];
+    datasetInsights?: string[];
+    corpusInsights?: string[];
   };
 };
 
@@ -45,6 +57,18 @@ const quickPrompts = [
     context: "incident-log,quality",
   },
 ];
+
+function confidenceTone(value: "LOW" | "MEDIUM" | "HIGH"): "neutral" | "warning" | "success" {
+  if (value === "HIGH") {
+    return "success";
+  }
+
+  if (value === "MEDIUM") {
+    return "warning";
+  }
+
+  return "neutral";
+}
 
 export default function AssistantPanel() {
   const [question, setQuestion] = useState("");
@@ -126,7 +150,7 @@ export default function AssistantPanel() {
         <section className="chat-card">
           <h3>Painel de Consulta</h3>
           <p className="muted small" style={{ marginTop: 6 }}>
-            Intelligence Layer v1: respostas com referencias reais de knowledge base, ocorrencias e checklists.
+            Intelligence Layer v1: respostas com referencias reais de knowledge base, ocorrencias, checklists, regras e datasets estruturados.
           </p>
 
           <div className="suggestion-grid" style={{ marginTop: 12 }}>
@@ -200,7 +224,16 @@ export default function AssistantPanel() {
                   <p>{entry.question}</p>
                 </div>
                 <div className="chat-item assistant">
-                  <p className="muted small">AIPA Assistente</p>
+                  <div className="page-header" style={{ alignItems: "center" }}>
+                    <p className="muted small">AIPA Assistente</p>
+                    {entry.intelligence?.confidence ? (
+                      <Badge
+                        label={`Confianca: ${entry.intelligence.confidence}`}
+                        tone={confidenceTone(entry.intelligence.confidence)}
+                      />
+                    ) : null}
+                  </div>
+
                   <p style={{ whiteSpace: "pre-line" }}>{entry.answer}</p>
 
                   {entry.references && entry.references.length > 0 ? (
@@ -212,6 +245,42 @@ export default function AssistantPanel() {
                             <Link href={source.href}>{source.title}</Link>
                             <span className="muted small"> ({source.kind})</span>
                           </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+
+                  {entry.intelligence?.safetySignals && entry.intelligence.safetySignals.length > 0 ? (
+                    <div className="assistant-sources">
+                      <p className="muted small">Sinais de regras operacionais</p>
+                      <ul className="source-list">
+                        {entry.intelligence.safetySignals.map((signal) => (
+                          <li key={`${entry.id}-${signal.ruleCode}`}>
+                            <strong>{signal.ruleCode}</strong>: {signal.title}
+                            <span className="muted small"> ({signal.severityHint})</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+
+                  {entry.intelligence?.datasetInsights && entry.intelligence.datasetInsights.length > 0 ? (
+                    <div className="assistant-sources">
+                      <p className="muted small">Insights de datasets estruturados</p>
+                      <ul className="source-list">
+                        {entry.intelligence.datasetInsights.map((insight, index) => (
+                          <li key={`${entry.id}-dataset-${index}`}>{insight}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+
+                  {entry.intelligence?.corpusInsights && entry.intelligence.corpusInsights.length > 0 ? (
+                    <div className="assistant-sources">
+                      <p className="muted small">Licoes de corpus de ocorrencias</p>
+                      <ul className="source-list">
+                        {entry.intelligence.corpusInsights.map((insight, index) => (
+                          <li key={`${entry.id}-corpus-${index}`}>{insight}</li>
                         ))}
                       </ul>
                     </div>

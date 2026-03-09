@@ -63,17 +63,119 @@ model Incident {
   @@index([occurredAt])
 }
 
+model DataSourceCatalog {
+  id                     String                  @id @default(cuid())
+  sourceKey              String
+  name                   String
+  domain                 String                  @default("AVIATION")
+  sourceType             String
+  version                String
+  format                 String
+  provenance             String
+  notes                  String?
+  checksum               String?
+  records                Int                     @default(0)
+  importedAt             DateTime                @default(now())
+  isActive               Boolean                 @default(true)
+  createdAt              DateTime                @default(now())
+  updatedAt              DateTime                @updatedAt
+  knowledgeEntries       KnowledgeEntry[]
+  datasetRecords         StructuredDatasetRecord[]
+  operationalRules       OperationalRule[]
+  occurrenceCorpusEntries OccurrenceCorpusEntry[]
+
+  @@unique([sourceKey, version])
+  @@index([sourceType])
+}
+
+model IngestionRun {
+  id              String   @id @default(cuid())
+  pipeline        String
+  manifestVersion String
+  status          String
+  startedAt       DateTime @default(now())
+  finishedAt      DateTime?
+  summary         String?
+  errorMessage    String?
+
+  @@index([pipeline, startedAt])
+  @@index([status])
+}
+
 model KnowledgeEntry {
-  id        String   @id @default(cuid())
-  title     String
-  category  String
-  tags      String?
-  content   String
-  reference String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id              String             @id @default(cuid())
+  title           String
+  category        String
+  tags            String?
+  content         String
+  reference       String?
+  knowledgeClass  String             @default("EDITORIAL")
+  documentVersion String?
+  sourceCatalogId String?
+  sourceCatalog   DataSourceCatalog? @relation(fields: [sourceCatalogId], references: [id], onDelete: SetNull)
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
 
   @@index([category])
+  @@index([knowledgeClass])
+}
+
+model StructuredDatasetRecord {
+  id              String            @id @default(cuid())
+  sourceCatalogId String
+  datasetKey      String
+  recordKey       String
+  payload         String
+  effectiveFrom   DateTime?
+  effectiveTo     DateTime?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  sourceCatalog   DataSourceCatalog @relation(fields: [sourceCatalogId], references: [id], onDelete: Cascade)
+
+  @@unique([sourceCatalogId, recordKey])
+  @@index([datasetKey])
+}
+
+model OperationalRule {
+  id                 String             @id @default(cuid())
+  sourceCatalogId    String?
+  ruleCode           String
+  title              String
+  category           String
+  triggerText        String
+  recommendationText String
+  severityHint       String
+  evidenceRefs       String?
+  version            String
+  status             String             @default("ACTIVE")
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  sourceCatalog      DataSourceCatalog? @relation(fields: [sourceCatalogId], references: [id], onDelete: SetNull)
+
+  @@unique([ruleCode, version])
+  @@index([category, status])
+}
+
+model OccurrenceCorpusEntry {
+  id              String             @id @default(cuid())
+  sourceCatalogId String?
+  externalRef     String             @unique
+  title           String
+  aircraftFamily  String?
+  phaseOfFlight   String
+  occurrenceClass String
+  severity        String
+  narrative       String
+  findings        String
+  lessonsLearned  String
+  region          String?
+  occurredAt      DateTime?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  sourceCatalog   DataSourceCatalog? @relation(fields: [sourceCatalogId], references: [id], onDelete: SetNull)
+
+  @@index([phaseOfFlight])
+  @@index([occurrenceClass, severity])
 }
 
 model BriefingNote {

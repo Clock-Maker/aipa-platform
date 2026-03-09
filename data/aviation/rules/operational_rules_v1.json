@@ -1,0 +1,59 @@
+{
+  "rules": [
+    {
+      "ruleCode": "OPS-WX-001",
+      "title": "Alternado reforcado em degradacao meteo progressiva",
+      "category": "Weather Decision Support",
+      "triggerText": "Quando TAF trend indicar queda de teto/visibilidade proximo da minima durante janela de chegada.",
+      "recommendationText": "Antecipar selecao de alternado primario e secundario, validando combustivel de contingencia e gatilhos de descontinuacao.",
+      "severityHint": "HIGH",
+      "evidenceRefs": ["WEATHER_MINIMA_REFERENCE", "AIPA-MAN-LV-01"],
+      "version": "1.0.0",
+      "status": "ACTIVE"
+    },
+    {
+      "ruleCode": "OPS-APP-002",
+      "title": "Arremetida imediata em aproximacao nao estabilizada",
+      "category": "Approach Stabilization",
+      "triggerText": "Quando criterios de aproximacao estabilizada nao forem atendidos na gate definida.",
+      "recommendationText": "Executar go-around sem atraso, reavaliar energia/perfil e decidir nova tentativa apenas com margem adequada.",
+      "severityHint": "CRITICAL",
+      "evidenceRefs": ["AIPA-MAN-APP-04"],
+      "version": "1.0.0",
+      "status": "ACTIVE"
+    },
+    {
+      "ruleCode": "OPS-RWY-003",
+      "title": "Margem ampliada para pista contaminada",
+      "category": "Landing Performance",
+      "triggerText": "Quando pista estiver contaminada com braking action reportada abaixo de GOOD.",
+      "recommendationText": "Aplicar fator de performance conservador, checar vento e considerar alternado antes de reduzir margem operacional.",
+      "severityHint": "HIGH",
+      "evidenceRefs": ["AIRPORT_CONSTRAINTS", "AIPA-MAN-RWY-02"],
+      "version": "1.0.0",
+      "status": "ACTIVE"
+    },
+    {
+      "ruleCode": "OPS-ENG-004",
+      "title": "Escalada tecnica para tendencia anormal de motor",
+      "category": "Engine Health Monitoring",
+      "triggerText": "Quando houver variacao persistente de EGT/vibracao acima da banda historica em ciclos consecutivos.",
+      "recommendationText": "Abrir observacao tecnica, comparar tendencia por ciclo e coordenar decisao de despacho com engenharia.",
+      "severityHint": "MEDIUM",
+      "evidenceRefs": ["AIPA-MAN-ENG-03"],
+      "version": "1.0.0",
+      "status": "ACTIVE"
+    },
+    {
+      "ruleCode": "OPS-GND-005",
+      "title": "Coordenacao reforcada em turnaround curto",
+      "category": "Ground Operations",
+      "triggerText": "Quando janela de solo for inferior ao tempo padrao de processo e houver multiplas dependencias criticas.",
+      "recommendationText": "Priorizar handoff entre OCC, solo e cockpit com checklist compartilhado e dono responsavel por dependencia.",
+      "severityHint": "MEDIUM",
+      "evidenceRefs": ["AIPA-MAN-GND-05"],
+      "version": "1.0.0",
+      "status": "ACTIVE"
+    }
+  ]
+}

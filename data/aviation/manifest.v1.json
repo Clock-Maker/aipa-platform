@@ -1,0 +1,56 @@
+{
+  "manifestVersion": "2026.03.v1",
+  "disclaimer": "Dados demonstrativos sinteticos e curados para desenvolvimento local do AIPA. Nao representam publicacoes oficiais de autoridade aeronautica e nao devem ser usados para operacao real.",
+  "sources": [
+    {
+      "key": "aipa-editorial-manual-core",
+      "name": "AIPA Editorial Manual Core",
+      "type": "EDITORIAL_MANUAL",
+      "format": "json",
+      "version": "1.0.0",
+      "provenance": "DEMO_SYNTHETIC",
+      "notes": "Conteudo editorial/manual curado para ambiente local.",
+      "file": "knowledge/editorial_manual_v1.json"
+    },
+    {
+      "key": "airport-operational-constraints",
+      "name": "Airport Operational Constraints",
+      "type": "STRUCTURED_DATASET",
+      "format": "json",
+      "version": "1.0.0",
+      "provenance": "DEMO_SYNTHETIC",
+      "notes": "Restricoes operacionais estruturadas por aeroporto/pista.",
+      "file": "datasets/airport_constraints_v1.json"
+    },
+    {
+      "key": "weather-minima-reference",
+      "name": "Weather Minima Reference",
+      "type": "STRUCTURED_DATASET",
+      "format": "json",
+      "version": "1.0.0",
+      "provenance": "DEMO_SYNTHETIC",
+      "notes": "Tabela de referencia para minima de decisao em cenario IFR.",
+      "file": "datasets/weather_minima_v1.json"
+    },
+    {
+      "key": "aipa-operational-rules-core",
+      "name": "AIPA Operational Rules Core",
+      "type": "OPERATIONAL_RULESET",
+      "format": "json",
+      "version": "1.0.0",
+      "provenance": "DEMO_SYNTHETIC",
+      "notes": "Regras operacionais assistivas para decision support.",
+      "file": "rules/operational_rules_v1.json"
+    },
+    {
+      "key": "occurrence-corpus-core",
+      "name": "Occurrence Corpus Core",
+      "type": "INCIDENT_CORPUS",
+      "format": "json",
+      "version": "1.0.0",
+      "provenance": "DEMO_SYNTHETIC",
+      "notes": "Corpus anonimizado para aprendizado operacional contextual.",
+      "file": "corpora/occurrence_corpus_v1.json"
+    }
+  ]
+}

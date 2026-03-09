@@ -22,9 +22,20 @@ export type KnowledgeIntelligenceHit = {
   href: string;
 };
 
+export type SafetySignal = {
+  ruleCode: string;
+  title: string;
+  severityHint: string;
+  recommendation: string;
+  matchScore: number;
+};
+
 export type AssistantIntelligenceResult = {
   answer: string;
   references: IntelligenceReference[];
   confidence: "LOW" | "MEDIUM" | "HIGH";
   mode: "RETRIEVAL" | "FALLBACK";
+  safetySignals: SafetySignal[];
+  datasetInsights: string[];
+  corpusInsights: string[];
 };

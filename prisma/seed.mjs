@@ -20,7 +20,12 @@ function daysAgo(days) {
 async function main() {
   await prisma.assistantInteraction.deleteMany();
   await prisma.briefingNote.deleteMany();
+  await prisma.occurrenceCorpusEntry.deleteMany();
+  await prisma.operationalRule.deleteMany();
+  await prisma.structuredDatasetRecord.deleteMany();
+  await prisma.ingestionRun.deleteMany();
   await prisma.knowledgeEntry.deleteMany();
+  await prisma.dataSourceCatalog.deleteMany();
   await prisma.incident.deleteMany();
   await prisma.checklistItem.deleteMany();
   await prisma.checklist.deleteMany();
@@ -337,3 +342,4 @@ main()
   .finally(async () => {
     await prisma.$disconnect();
   });
+

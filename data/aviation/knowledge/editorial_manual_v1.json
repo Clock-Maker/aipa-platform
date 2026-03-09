@@ -1,0 +1,44 @@
+{
+  "documents": [
+    {
+      "title": "Manual Core - Low Visibility Departure Briefing",
+      "category": "Manual",
+      "tags": ["manual", "briefing", "ifr", "low-visibility"],
+      "reference": "AIPA-MAN-LV-01",
+      "documentVersion": "2026.1",
+      "content": "Sequencia recomendada para briefing de saida em baixa visibilidade: minima operacional aplicavel, estrategia de alternado em caso de retorno, gatilhos de decisao para continuar ou interromper, distribuicao de tarefas PF/PM e coordenacao cabine/ATC/OCC."
+    },
+    {
+      "title": "Manual Core - Unstable Approach Escalation",
+      "category": "Manual",
+      "tags": ["manual", "approach", "go-around", "stabilized-criteria"],
+      "reference": "AIPA-MAN-APP-04",
+      "documentVersion": "2026.1",
+      "content": "Quando criterios de aproximacao estabilizada nao forem atendidos na gate definida, a acao recomendada e executar arremetida sem atraso, comunicar ATC e reorganizar configuracao e energia para nova tentativa ou desvio."
+    },
+    {
+      "title": "Manual Core - Runway Contamination Decision Notes",
+      "category": "Manual",
+      "tags": ["manual", "runway", "contamination", "landing-distance"],
+      "reference": "AIPA-MAN-RWY-02",
+      "documentVersion": "2026.1",
+      "content": "Para pista contaminada, combinar braking action reportada, vento de traves e margem de distancia de pouso. Reavaliar alternado e combustivel de contingencia quando tendencia meteorologica reduzir margem operacional."
+    },
+    {
+      "title": "Manual Core - Engine Trend Monitoring Triggers",
+      "category": "Manual",
+      "tags": ["manual", "engine", "egt", "trend-monitoring"],
+      "reference": "AIPA-MAN-ENG-03",
+      "documentVersion": "2026.1",
+      "content": "Variacao persistente de EGT, vibracao ou consumo fora da banda historica deve acionar abertura de observacao tecnica, comparativo por ciclo e decisao coordenada com engenharia de linha antes da proxima janela critica."
+    },
+    {
+      "title": "Manual Core - Turnaround Risk Coordination",
+      "category": "Manual",
+      "tags": ["manual", "turnaround", "ground-ops", "coordination"],
+      "reference": "AIPA-MAN-GND-05",
+      "documentVersion": "2026.1",
+      "content": "Em turnaround de janela curta, priorizar dependencias criticas: abastecimento, carga e balanceamento, pushback e liberacao tecnica. Falhas de handoff entre equipes devem ser registradas para melhoria de processo."
+    }
+  ]
+}

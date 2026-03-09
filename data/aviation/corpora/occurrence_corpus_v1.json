@@ -1,0 +1,69 @@
+{
+  "entries": [
+    {
+      "externalRef": "AIPA-CORP-0001",
+      "title": "Unstable approach with late go-around",
+      "aircraftFamily": "A320 Family",
+      "phaseOfFlight": "Approach",
+      "occurrenceClass": "Flight Path Management",
+      "severity": "HIGH",
+      "region": "LATAM",
+      "occurredAt": "2024-09-13T18:35:00.000Z",
+      "narrative": "Tripulacao manteve aproximacao alem da gate estabilizada com variacao de velocidade e razao de descida acima do criterio.",
+      "findings": "Perda de disciplina de criterios estabilizados sob carga de trabalho elevada e comunicacao tardia de go-around.",
+      "lessonsLearned": "Definir gatilho objetivo e verbalizado de arremetida antes de interceptar final quando meteo estiver degradada."
+    },
+    {
+      "externalRef": "AIPA-CORP-0002",
+      "title": "Runway excursion tendency in heavy rain scenario",
+      "aircraftFamily": "B737 Class",
+      "phaseOfFlight": "Landing",
+      "occurrenceClass": "Runway Safety",
+      "severity": "HIGH",
+      "region": "LATAM",
+      "occurredAt": "2025-01-22T21:12:00.000Z",
+      "narrative": "Pouso em pista molhada com braking action degradada e componente de vento variavel proximo ao limite.",
+      "findings": "A margem de distancia foi reduzida rapidamente sem reavaliacao antecipada de alternado.",
+      "lessonsLearned": "Integrar dados de contaminacao e vento na decisao ainda em cruzeiro para evitar compressao de margem na final."
+    },
+    {
+      "externalRef": "AIPA-CORP-0003",
+      "title": "Intermittent smoke odor and high cockpit workload",
+      "aircraftFamily": "Regional Jet",
+      "phaseOfFlight": "Descent",
+      "occurrenceClass": "Cabin/Cockpit Safety",
+      "severity": "CRITICAL",
+      "region": "South America",
+      "occurredAt": "2025-06-08T14:47:00.000Z",
+      "narrative": "Odor de fumaca intermitente exigiu aplicacao de checklist anormal e coordenacao intensa com cabine e ATC.",
+      "findings": "Carga de trabalho elevou risco de perda situacional sem divisao clara de tarefas PF/PM.",
+      "lessonsLearned": "Padronizar callouts de transferencia de tarefas e declarar prioridade cedo quando sinais persistirem."
+    },
+    {
+      "externalRef": "AIPA-CORP-0004",
+      "title": "Fuel planning pressure after en-route weather deterioration",
+      "aircraftFamily": "Narrowbody Jet",
+      "phaseOfFlight": "Cruise",
+      "occurrenceClass": "Fuel / Dispatch Decision",
+      "severity": "MEDIUM",
+      "region": "Domestic Network",
+      "occurredAt": "2025-03-17T10:05:00.000Z",
+      "narrative": "Degradacao meteo no destino e alternado inicial levou a revisao tardia de estrategia de combustivel.",
+      "findings": "Atraso na adocao de gatilhos de desvio aumentou pressao na chegada.",
+      "lessonsLearned": "Definir gatilhos de alternado por pontos de decisao temporais e nao apenas por minima final."
+    },
+    {
+      "externalRef": "AIPA-CORP-0005",
+      "title": "Turnaround delay chain and dispatch readiness loss",
+      "aircraftFamily": "A320 Family",
+      "phaseOfFlight": "Ground",
+      "occurrenceClass": "Operational Coordination",
+      "severity": "MEDIUM",
+      "region": "Hub Operation",
+      "occurredAt": "2025-11-02T23:20:00.000Z",
+      "narrative": "Atrasos encadeados em abastecimento, carga e pushback comprometeram janela de saida e preparacao final da tripulacao.",
+      "findings": "Faltou dono unico de coordenacao para dependencias criticas durante solo curto.",
+      "lessonsLearned": "Usar checklist de risco de turnaround com owner por dependencia e checkpoint de prontidao unico."
+    }
+  ]
+}

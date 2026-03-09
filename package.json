@@ -11,6 +11,7 @@
     "db:init": "node scripts/init-db.mjs",
     "db:push": "prisma db push",
     "db:seed": "node prisma/seed.mjs",
+    "data:ingest": "node scripts/ingest-aviation-data.mjs",
     "setup:local": "node scripts/setup-local.mjs",
     "db:studio": "prisma studio",
     "postinstall": "prisma generate"

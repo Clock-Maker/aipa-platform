@@ -1,0 +1,35 @@
+{
+  "datasetKey": "WEATHER_MINIMA_REFERENCE",
+  "records": [
+    {
+      "recordKey": "CAT-I-ILS-DH200",
+      "effectiveFrom": "2026-01-01T00:00:00.000Z",
+      "payload": {
+        "approachType": "ILS CAT I",
+        "decisionHeightFt": 200,
+        "visibilityRvrM": 550,
+        "advisory": "Abaixo de minima, planejar alternado e gatilho de descontinuacao antecipado."
+      }
+    },
+    {
+      "recordKey": "RNP-APCH-LPV",
+      "effectiveFrom": "2026-01-01T00:00:00.000Z",
+      "payload": {
+        "approachType": "RNP APCH LPV",
+        "decisionHeightFt": 250,
+        "visibilityRvrM": 800,
+        "advisory": "Checar disponibilidade GNSS e contingencia para procedimento convencional."
+      }
+    },
+    {
+      "recordKey": "NPA-VOR-NDB",
+      "effectiveFrom": "2026-01-01T00:00:00.000Z",
+      "payload": {
+        "approachType": "NPA VOR/NDB",
+        "mdaFt": 520,
+        "visibilityM": 2400,
+        "advisory": "Aumentar disciplina de perfil e criterios de arremetida em aproximacao nao-precisa."
+      }
+    }
+  ]
+}
