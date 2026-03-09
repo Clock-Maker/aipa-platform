@@ -1,8 +1,8 @@
-﻿# AIPA Plan - Maturity Roadmap
+# AIPA Plan - Maturity Roadmap
 
 ## Objective
 
-Evoluir o AIPA para uma base de Intelligence Layer robusta, mantendo o posicionamento de decision support.
+Evoluir o AIPA para uma plataforma de intelligence assistiva robusta, mantendo o posicionamento de decision support.
 
 ## Milestone M0 - Baseline and Checkpoint
 
@@ -85,27 +85,54 @@ npm.cmd run lint
 npm.cmd run build
 ```
 
+## Milestone M4 - Safety Reasoning Layer v0
+
+Status: completed
+
+Scope:
+
+- separacao clara de retrieval, reasoning e presentation;
+- recomendacao estruturada com explicabilidade minima;
+- trilha de auditoria por recomendacao do assistente.
+
+Acceptance criteria:
+
+- resposta estruturada com `answer`, `rationale`, `confidence`, `recommendationType`, `citations/references` e `guardrailsApplied`;
+- sinalizacao explicita de `insufficientEvidence`;
+- persistencia de `AssistantRecommendationAudit` em transacao com `AssistantInteraction`;
+- historico do assistente exibindo rationale e guardrails.
+
+Validation:
+
+```powershell
+npm.cmd run db:push
+npm.cmd run db:seed
+npm.cmd run data:ingest
+npm.cmd run lint
+npm.cmd run build
+```
+
 Manual checks:
 
-1. acessar `/knowledge` e executar "Busca Inteligente";
-2. acessar `/assistant` e validar respostas com sinais de regra/datasets/corpus;
-3. confirmar mensagens de decision support.
+1. acessar `/assistant` e enviar consulta com contexto rico;
+2. validar badges de confianca/tipo de recomendacao e lista de guardrails;
+3. enviar consulta vaga e validar mensagem de base insuficiente.
 
-## Milestone M4 - Future Safety Reasoning Layer
+## Milestone M5 - Safety Reasoning Layer v1
 
 Status: pending
 
 Scope sugerido:
 
-- rationale estruturado por recomendacao;
-- guardrails por tipo de consulta operacional;
-- trilha de auditoria por resposta do assistente.
+- politicas por fase de voo e categoria de evento;
+- score explicavel por regra e por fonte;
+- testes automatizados de guardrails.
 
 Acceptance criteria:
 
-- recomendacoes com explicabilidade por regra/sinal;
-- logs rastreaveis de recomendacao e contexto;
-- testes de regressao dos guardrails.
+- pacotes de politica versionados por dominio;
+- regressao automatizada para casos criticos;
+- rastreabilidade de mudanca de recomendacao entre versoes.
 
 Validation:
 

@@ -1,4 +1,4 @@
-﻿export type IntelligenceSourceKind = "KNOWLEDGE" | "INCIDENT" | "CHECKLIST";
+export type IntelligenceSourceKind = "KNOWLEDGE" | "INCIDENT" | "CHECKLIST";
 
 export type IntelligenceReference = {
   kind: IntelligenceSourceKind;
@@ -30,11 +30,48 @@ export type SafetySignal = {
   matchScore: number;
 };
 
+export type AssistantConfidence = "LOW" | "MEDIUM" | "HIGH";
+
+export type RecommendationType =
+  | "PROCEDURAL_GUIDANCE"
+  | "MONITORING_ADVISORY"
+  | "RISK_ESCALATION"
+  | "INSUFFICIENT_EVIDENCE";
+
+export type ReasoningMode = "RETRIEVAL" | "FALLBACK";
+
+export type GuardrailCode =
+  | "DECISION_SUPPORT_ONLY"
+  | "MINIMUM_EVIDENCE_GATE"
+  | "CRITICAL_RISK_ESCALATION"
+  | "LIMITED_CONTEXT_NOTICE";
+
+export type GuardrailApplied = {
+  code: GuardrailCode;
+  outcome: "APPLIED" | "TRIGGERED";
+  message: string;
+};
+
+export type RetrievalContextResult = {
+  query: string;
+  terms: string[];
+  mode: ReasoningMode;
+  references: IntelligenceReference[];
+  safetySignals: SafetySignal[];
+  datasetInsights: string[];
+  corpusInsights: string[];
+};
+
 export type AssistantIntelligenceResult = {
   answer: string;
+  rationale: string[];
+  confidence: AssistantConfidence;
+  recommendationType: RecommendationType;
+  citations: IntelligenceReference[];
   references: IntelligenceReference[];
-  confidence: "LOW" | "MEDIUM" | "HIGH";
-  mode: "RETRIEVAL" | "FALLBACK";
+  guardrailsApplied: GuardrailApplied[];
+  mode: ReasoningMode;
+  insufficientEvidence: boolean;
   safetySignals: SafetySignal[];
   datasetInsights: string[];
   corpusInsights: string[];

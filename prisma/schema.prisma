@@ -8,15 +8,16 @@ datasource db {
 }
 
 model User {
-  id                    String                 @id @default(cuid())
-  email                 String                 @unique
-  name                  String
-  role                  String                 @default("ANALYST")
-  passwordHash          String
-  createdAt             DateTime               @default(now())
-  updatedAt             DateTime               @updatedAt
-  assistantInteractions AssistantInteraction[]
-  briefingNotes         BriefingNote[]
+  id                             String                         @id @default(cuid())
+  email                          String                         @unique
+  name                           String
+  role                           String                         @default("ANALYST")
+  passwordHash                   String
+  createdAt                      DateTime                       @default(now())
+  updatedAt                      DateTime                       @updatedAt
+  assistantInteractions          AssistantInteraction[]
+  assistantRecommendationAudits  AssistantRecommendationAudit[]
+  briefingNotes                  BriefingNote[]
 }
 
 model Checklist {
@@ -64,24 +65,24 @@ model Incident {
 }
 
 model DataSourceCatalog {
-  id                     String                  @id @default(cuid())
-  sourceKey              String
-  name                   String
-  domain                 String                  @default("AVIATION")
-  sourceType             String
-  version                String
-  format                 String
-  provenance             String
-  notes                  String?
-  checksum               String?
-  records                Int                     @default(0)
-  importedAt             DateTime                @default(now())
-  isActive               Boolean                 @default(true)
-  createdAt              DateTime                @default(now())
-  updatedAt              DateTime                @updatedAt
-  knowledgeEntries       KnowledgeEntry[]
-  datasetRecords         StructuredDatasetRecord[]
-  operationalRules       OperationalRule[]
+  id                      String                   @id @default(cuid())
+  sourceKey               String
+  name                    String
+  domain                  String                   @default("AVIATION")
+  sourceType              String
+  version                 String
+  format                  String
+  provenance              String
+  notes                   String?
+  checksum                String?
+  records                 Int                      @default(0)
+  importedAt              DateTime                 @default(now())
+  isActive                Boolean                  @default(true)
+  createdAt               DateTime                 @default(now())
+  updatedAt               DateTime                 @updatedAt
+  knowledgeEntries        KnowledgeEntry[]
+  datasetRecords          StructuredDatasetRecord[]
+  operationalRules        OperationalRule[]
   occurrenceCorpusEntries OccurrenceCorpusEntry[]
 
   @@unique([sourceKey, version])
@@ -195,13 +196,40 @@ model BriefingNote {
 }
 
 model AssistantInteraction {
-  id        String   @id @default(cuid())
-  question  String
-  answer    String
-  context   String?
-  createdAt DateTime @default(now())
-  userId    String?
-  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  id                   String                         @id @default(cuid())
+  question             String
+  answer               String
+  context              String?
+  createdAt            DateTime                       @default(now())
+  userId               String?
+  user                 User?                          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  recommendationAudits AssistantRecommendationAudit[]
 
   @@index([createdAt])
+}
+
+model AssistantRecommendationAudit {
+  id                   String                @id @default(cuid())
+  interactionId        String?
+  userId               String?
+  question             String
+  context              String?
+  answer               String
+  rationaleJson        String
+  confidence           String
+  recommendationType   String
+  citationsJson        String
+  guardrailsJson       String
+  safetySignalsJson    String?
+  datasetInsightsJson  String?
+  corpusInsightsJson   String?
+  insufficientEvidence Boolean               @default(false)
+  mode                 String
+  createdAt            DateTime              @default(now())
+  interaction          AssistantInteraction? @relation(fields: [interactionId], references: [id], onDelete: SetNull)
+  user                 User?                 @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([interactionId, createdAt])
+  @@index([userId, createdAt])
+  @@index([recommendationType])
 }

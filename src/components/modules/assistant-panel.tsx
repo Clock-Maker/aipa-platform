@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -6,42 +6,16 @@ import EmptyState from "@/components/ui/empty-state";
 import FeedbackBanner from "@/components/ui/feedback-banner";
 import PageHeader from "@/components/ui/page-header";
 import Badge from "@/components/ui/badge";
-import type { ApiErrorPayload } from "@/lib/contracts";
+import type {
+  ApiErrorPayload,
+  AssistantInteractionPayload,
+} from "@/lib/contracts";
 import { formatDateTime } from "@/lib/format";
 import { apiErrorMessage, readJson } from "@/lib/http-client";
-
-type InteractionReference = {
-  kind: "KNOWLEDGE" | "INCIDENT" | "CHECKLIST";
-  id: string;
-  title: string;
-  href: string;
-  snippet: string;
-  score: number;
-};
-
-type SafetySignal = {
-  ruleCode: string;
-  title: string;
-  severityHint: string;
-  recommendation: string;
-  matchScore: number;
-};
-
-type Interaction = {
-  id: string;
-  question: string;
-  answer: string;
-  context: string | null;
-  createdAt: string;
-  references?: InteractionReference[];
-  intelligence?: {
-    mode: "RETRIEVAL" | "FALLBACK";
-    confidence: "LOW" | "MEDIUM" | "HIGH";
-    safetySignals?: SafetySignal[];
-    datasetInsights?: string[];
-    corpusInsights?: string[];
-  };
-};
+import type {
+  AssistantConfidence,
+  RecommendationType,
+} from "@/lib/intelligence/types";
 
 const quickPrompts = [
   {
@@ -58,7 +32,9 @@ const quickPrompts = [
   },
 ];
 
-function confidenceTone(value: "LOW" | "MEDIUM" | "HIGH"): "neutral" | "warning" | "success" {
+function confidenceTone(
+  value: AssistantConfidence,
+): "neutral" | "warning" | "success" {
   if (value === "HIGH") {
     return "success";
   }
@@ -70,10 +46,46 @@ function confidenceTone(value: "LOW" | "MEDIUM" | "HIGH"): "neutral" | "warning"
   return "neutral";
 }
 
+function recommendationTone(
+  value: RecommendationType,
+): "neutral" | "warning" | "danger" | "success" {
+  if (value === "RISK_ESCALATION") {
+    return "danger";
+  }
+
+  if (value === "INSUFFICIENT_EVIDENCE") {
+    return "warning";
+  }
+
+  if (value === "PROCEDURAL_GUIDANCE") {
+    return "success";
+  }
+
+  return "neutral";
+}
+
+function recommendationLabel(value: RecommendationType): string {
+  if (value === "RISK_ESCALATION") {
+    return "Escalonamento de risco";
+  }
+
+  if (value === "PROCEDURAL_GUIDANCE") {
+    return "Orientacao procedural";
+  }
+
+  if (value === "INSUFFICIENT_EVIDENCE") {
+    return "Base insuficiente";
+  }
+
+  return "Advisory de monitoramento";
+}
+
 export default function AssistantPanel() {
   const [question, setQuestion] = useState("");
   const [context, setContext] = useState("operacional");
-  const [interactions, setInteractions] = useState<Interaction[]>([]);
+  const [interactions, setInteractions] = useState<AssistantInteractionPayload[]>(
+    [],
+  );
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -82,8 +94,12 @@ export default function AssistantPanel() {
     setLoading(true);
 
     try {
-      const response = await fetch("/api/assistant/messages", { cache: "no-store" });
-      const data = await readJson<{ interactions?: Interaction[] } & ApiErrorPayload>(response);
+      const response = await fetch("/api/assistant/messages", {
+        cache: "no-store",
+      });
+      const data = await readJson<
+        { interactions?: AssistantInteractionPayload[] } & ApiErrorPayload
+      >(response);
 
       if (!response.ok) {
         setError(apiErrorMessage(data, "Falha ao carregar historico do assistente."));
@@ -119,10 +135,15 @@ export default function AssistantPanel() {
       const response = await fetch("/api/assistant/messages", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: normalizedQuestion, context: context.trim() || null }),
+        body: JSON.stringify({
+          question: normalizedQuestion,
+          context: context.trim() || null,
+        }),
       });
 
-      const data = await readJson<{ interaction?: Interaction } & ApiErrorPayload>(response);
+      const data = await readJson<
+        { interaction?: AssistantInteractionPayload } & ApiErrorPayload
+      >(response);
       const interaction = data?.interaction;
 
       if (!response.ok || !interaction) {
@@ -143,14 +164,15 @@ export default function AssistantPanel() {
     <div className="module-surface">
       <PageHeader
         title="Assistente Inteligente Contextual"
-        description="Consulta assistiva com recuperacao de contexto real dos dados internos do AIPA. Nao substitui SOP, QRH ou decisao da tripulacao."
+        description="Consulta assistiva com Safety Reasoning Layer v0: recomendacao estruturada, explicavel e auditavel. Nao substitui SOP, QRH ou decisao da tripulacao."
       />
 
       <div className="list-split">
         <section className="chat-card">
           <h3>Painel de Consulta</h3>
           <p className="muted small" style={{ marginTop: 6 }}>
-            Intelligence Layer v1: respostas com referencias reais de knowledge base, ocorrencias, checklists, regras e datasets estruturados.
+            Retrieval + Reasoning + Guardrails. Todas as respostas permanecem em
+            decision support.
           </p>
 
           <div className="suggestion-grid" style={{ marginTop: 12 }}>
@@ -202,7 +224,11 @@ export default function AssistantPanel() {
         <section className="chat-card">
           <div className="page-header">
             <h3>Historico de Interacoes</h3>
-            <button type="button" className="button ghost" onClick={() => void loadHistory()}>
+            <button
+              type="button"
+              className="button ghost"
+              onClick={() => void loadHistory()}
+            >
               Recarregar
             </button>
           </div>
@@ -223,22 +249,53 @@ export default function AssistantPanel() {
                   <p className="muted small">Usuario - {formatDateTime(entry.createdAt)}</p>
                   <p>{entry.question}</p>
                 </div>
+
                 <div className="chat-item assistant">
                   <div className="page-header" style={{ alignItems: "center" }}>
                     <p className="muted small">AIPA Assistente</p>
-                    {entry.intelligence?.confidence ? (
-                      <Badge
-                        label={`Confianca: ${entry.intelligence.confidence}`}
-                        tone={confidenceTone(entry.intelligence.confidence)}
-                      />
-                    ) : null}
+                    <div className="inline" style={{ gap: 6 }}>
+                      {entry.intelligence?.confidence ? (
+                        <Badge
+                          label={`Confianca: ${entry.intelligence.confidence}`}
+                          tone={confidenceTone(entry.intelligence.confidence)}
+                        />
+                      ) : null}
+                      {entry.intelligence?.recommendationType ? (
+                        <Badge
+                          label={recommendationLabel(
+                            entry.intelligence.recommendationType,
+                          )}
+                          tone={recommendationTone(
+                            entry.intelligence.recommendationType,
+                          )}
+                        />
+                      ) : null}
+                    </div>
                   </div>
 
                   <p style={{ whiteSpace: "pre-line" }}>{entry.answer}</p>
 
-                  {entry.references && entry.references.length > 0 ? (
+                  {entry.intelligence?.insufficientEvidence ? (
+                    <p className="muted small">
+                      Base insuficiente: inclua mais contexto tecnico para elevar a
+                      confianca da recomendacao.
+                    </p>
+                  ) : null}
+
+                  {entry.intelligence?.rationale?.length ? (
                     <div className="assistant-sources">
-                      <p className="muted small">Fontes internas relacionadas</p>
+                      <p className="muted small">Rationale</p>
+                      <ul className="source-list">
+                        {entry.intelligence.rationale.map((line, index) => (
+                          <li key={`${entry.id}-rationale-${index}`}>{line}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+
+                  {entry.references.length > 0 ? (
+                    <div className="assistant-sources">
+                      <p className="muted small">Citacoes e referencias internas</p>
                       <ul className="source-list">
                         {entry.references.map((source) => (
                           <li key={`${entry.id}-${source.kind}-${source.id}`}>
@@ -250,7 +307,21 @@ export default function AssistantPanel() {
                     </div>
                   ) : null}
 
-                  {entry.intelligence?.safetySignals && entry.intelligence.safetySignals.length > 0 ? (
+                  {entry.intelligence?.guardrailsApplied?.length ? (
+                    <div className="assistant-sources">
+                      <p className="muted small">Guardrails aplicados</p>
+                      <ul className="source-list">
+                        {entry.intelligence.guardrailsApplied.map((guardrail) => (
+                          <li key={`${entry.id}-${guardrail.code}`}>
+                            <strong>{guardrail.code}</strong>: {guardrail.outcome} -{" "}
+                            {guardrail.message}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+
+                  {entry.intelligence?.safetySignals?.length ? (
                     <div className="assistant-sources">
                       <p className="muted small">Sinais de regras operacionais</p>
                       <ul className="source-list">
@@ -264,7 +335,7 @@ export default function AssistantPanel() {
                     </div>
                   ) : null}
 
-                  {entry.intelligence?.datasetInsights && entry.intelligence.datasetInsights.length > 0 ? (
+                  {entry.intelligence?.datasetInsights?.length ? (
                     <div className="assistant-sources">
                       <p className="muted small">Insights de datasets estruturados</p>
                       <ul className="source-list">
@@ -275,7 +346,7 @@ export default function AssistantPanel() {
                     </div>
                   ) : null}
 
-                  {entry.intelligence?.corpusInsights && entry.intelligence.corpusInsights.length > 0 ? (
+                  {entry.intelligence?.corpusInsights?.length ? (
                     <div className="assistant-sources">
                       <p className="muted small">Licoes de corpus de ocorrencias</p>
                       <ul className="source-list">

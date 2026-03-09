@@ -18,6 +18,7 @@ function daysAgo(days) {
 }
 
 async function main() {
+  await prisma.assistantRecommendationAudit.deleteMany();
   await prisma.assistantInteraction.deleteMany();
   await prisma.briefingNote.deleteMany();
   await prisma.occurrenceCorpusEntry.deleteMany();

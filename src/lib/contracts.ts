@@ -1,4 +1,13 @@
-﻿export type DashboardSummary = {
+import type {
+  AssistantConfidence,
+  GuardrailApplied,
+  IntelligenceReference,
+  RecommendationType,
+  ReasoningMode,
+  SafetySignal,
+} from "@/lib/intelligence/types";
+
+export type DashboardSummary = {
   stats: {
     checklistTotal: number;
     incidentTotal: number;
@@ -25,6 +34,27 @@
       type: string;
       createdAt: string;
     }>;
+  };
+};
+
+export type AssistantInteractionPayload = {
+  id: string;
+  question: string;
+  answer: string;
+  context: string | null;
+  createdAt: string;
+  references: IntelligenceReference[];
+  citations: IntelligenceReference[];
+  intelligence?: {
+    mode: ReasoningMode;
+    confidence: AssistantConfidence;
+    recommendationType: RecommendationType;
+    rationale: string[];
+    guardrailsApplied: GuardrailApplied[];
+    insufficientEvidence: boolean;
+    safetySignals: SafetySignal[];
+    datasetInsights: string[];
+    corpusInsights: string[];
   };
 };
 
