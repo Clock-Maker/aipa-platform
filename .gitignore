@@ -2,6 +2,8 @@ node_modules
 .next
 out
 dist
+dev.db
+prisma/dev.db
 .env
 .env.local
 .env.development.local
