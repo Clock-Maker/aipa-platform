@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                    String                 @id @default(cuid())
+  email                 String                 @unique
+  name                  String
+  role                  String                 @default("ANALYST")
+  passwordHash          String
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  assistantInteractions AssistantInteraction[]
+  briefingNotes         BriefingNote[]
+}
+
+model Checklist {
+  id          String          @id @default(cuid())
+  title       String
+  category    String
+  description String?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  items       ChecklistItem[]
+
+  @@index([category])
+}
+
+model ChecklistItem {
+  id          String    @id @default(cuid())
+  checklistId String
+  label       String
+  sortOrder   Int
+  isCompleted Boolean   @default(false)
+  note        String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  checklist   Checklist @relation(fields: [checklistId], references: [id], onDelete: Cascade)
+
+  @@index([checklistId])
+  @@index([isCompleted])
+}
+
+model Incident {
+  id           String   @id @default(cuid())
+  title        String
+  category     String
+  description  String
+  severity     String
+  occurredAt   DateTime
+  status       String   @default("OPEN")
+  observations String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([status])
+  @@index([severity])
+  @@index([occurredAt])
+}
+
+model KnowledgeEntry {
+  id        String   @id @default(cuid())
+  title     String
+  category  String
+  tags      String?
+  content   String
+  reference String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([category])
+}
+
+model BriefingNote {
+  id        String   @id @default(cuid())
+  title     String
+  type      String   @default("NOTE")
+  content   String
+  flightRef String?
+  eventDate DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  authorId  String?
+  author    User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([type])
+  @@index([eventDate])
+}
+
+model AssistantInteraction {
+  id        String   @id @default(cuid())
+  question  String
+  answer    String
+  context   String?
+  createdAt DateTime @default(now())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+}

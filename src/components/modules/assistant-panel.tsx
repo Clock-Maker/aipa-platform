@@ -1,0 +1,197 @@
+"use client";
+
+import { FormEvent, useCallback, useEffect, useState } from "react";
+import EmptyState from "@/components/ui/empty-state";
+import PageHeader from "@/components/ui/page-header";
+import { formatDateTime } from "@/lib/format";
+
+type Interaction = {
+  id: string;
+  question: string;
+  answer: string;
+  context: string | null;
+  createdAt: string;
+};
+
+const quickPrompts = [
+  {
+    question: "Quais pontos devo reforcar no briefing de saida com teto baixo?",
+    context: "briefing,meteorologia",
+  },
+  {
+    question: "Quais itens sao criticos em um checklist de pre-voo rapido?",
+    context: "checklist,pre-flight",
+  },
+  {
+    question: "Como registrar uma ocorrencia com boa rastreabilidade tecnica?",
+    context: "incident-log,quality",
+  },
+];
+
+export default function AssistantPanel() {
+  const [question, setQuestion] = useState("");
+  const [context, setContext] = useState("operacional");
+  const [interactions, setInteractions] = useState<Interaction[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadHistory = useCallback(async () => {
+    setLoading(true);
+
+    try {
+      const response = await fetch("/api/assistant/messages", { cache: "no-store" });
+      const data = (await response.json()) as { interactions?: Interaction[]; error?: string };
+
+      if (!response.ok) {
+        setError(data.error ?? "Falha ao carregar historico do assistente.");
+        return;
+      }
+
+      setInteractions(data.interactions ?? []);
+      setError(null);
+    } catch {
+      setError("Falha ao carregar historico do assistente.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadHistory();
+  }, [loadHistory]);
+
+  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError(null);
+
+    const normalizedQuestion = question.trim();
+    if (normalizedQuestion.length < 4) {
+      setError("Descreva uma pergunta operacional com pelo menos 4 caracteres.");
+      return;
+    }
+
+    setSending(true);
+
+    try {
+      const response = await fetch("/api/assistant/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: normalizedQuestion, context: context.trim() || null }),
+      });
+
+      const data = (await response.json()) as { interaction?: Interaction; error?: string };
+      const interaction = data.interaction;
+
+      if (!response.ok || !interaction) {
+        setError(data.error ?? "Nao foi possivel processar a pergunta no momento.");
+        return;
+      }
+
+      setInteractions((prev) => [...prev, interaction]);
+      setQuestion("");
+    } catch {
+      setError("Nao foi possivel processar a pergunta no momento.");
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <div className="module-surface">
+      <PageHeader
+        title="Assistente Inteligente Contextual"
+        description="Consulta assistiva para apoio operacional. As respostas sao informacionais e nao substituem SOP, QRH ou decisao da tripulacao."
+      />
+
+      <div className="list-split">
+        <section className="chat-card">
+          <h3>Painel de Consulta</h3>
+          <p className="muted small" style={{ marginTop: 6 }}>
+            Simulacao preparada para futura integracao com modelos e contexto operacional real.
+          </p>
+
+          <div className="suggestion-grid" style={{ marginTop: 12 }}>
+            {quickPrompts.map((prompt) => (
+              <button
+                key={prompt.question}
+                type="button"
+                className="suggestion-chip"
+                onClick={() => {
+                  setQuestion(prompt.question);
+                  setContext(prompt.context);
+                }}
+              >
+                {prompt.question}
+              </button>
+            ))}
+          </div>
+
+          <form onSubmit={onSubmit} className="stack gap-12" style={{ marginTop: 12 }}>
+            <label className="field">
+              <span>Pergunta operacional</span>
+              <textarea
+                value={question}
+                onChange={(event) => setQuestion(event.target.value)}
+                placeholder="Ex.: Quais pontos devo priorizar no briefing de saida em meteo degradada?"
+                required
+              />
+            </label>
+
+            <label className="field">
+              <span>Contexto</span>
+              <input
+                value={context}
+                onChange={(event) => setContext(event.target.value)}
+                placeholder="briefing, meteo, checklist"
+              />
+            </label>
+
+            <button type="submit" className="button primary" disabled={sending}>
+              {sending ? "Consultando..." : "Enviar consulta"}
+            </button>
+          </form>
+
+          {error ? (
+            <p className="error" style={{ marginTop: 10 }}>
+              {error}
+            </p>
+          ) : null}
+        </section>
+
+        <section className="chat-card">
+          <div className="page-header">
+            <h3>Historico de Interacoes</h3>
+            <button type="button" className="button ghost" onClick={() => void loadHistory()}>
+              Recarregar
+            </button>
+          </div>
+
+          {loading ? <p className="muted">Carregando historico...</p> : null}
+
+          {!loading && interactions.length === 0 ? (
+            <EmptyState
+              title="Sem interacoes registradas"
+              description="Envie uma consulta para iniciar historico rastreavel do assistente."
+            />
+          ) : null}
+
+          <div className="chat-feed" style={{ marginTop: 10 }}>
+            {interactions.map((entry) => (
+              <div key={entry.id} className="stack gap-12">
+                <div className="chat-item user">
+                  <p className="muted small">Usuario - {formatDateTime(entry.createdAt)}</p>
+                  <p>{entry.question}</p>
+                </div>
+                <div className="chat-item assistant">
+                  <p className="muted small">AIPA Assistente</p>
+                  <p>{entry.answer}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}

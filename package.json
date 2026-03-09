@@ -1,0 +1,39 @@
+{
+  "name": "aipa",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "node scripts/clean-next.mjs && next build",
+    "start": "next start",
+    "lint": "next lint",
+    "clean:next": "node scripts/clean-next.mjs",
+    "db:init": "node scripts/init-db.mjs",
+    "db:push": "prisma db push",
+    "db:seed": "node prisma/seed.mjs",
+    "setup:local": "node scripts/setup-local.mjs",
+    "db:studio": "prisma studio",
+    "postinstall": "prisma generate"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "clsx": "^2.1.1",
+    "jose": "^5.9.6",
+    "next": "^14.2.5",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.1",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "eslint": "^8.57.0",
+    "eslint-config-next": "^14.2.5",
+    "prisma": "^5.22.0",
+    "typescript": "^5.7.2"
+  },
+  "prisma": {
+    "seed": "node prisma/seed.mjs"
+  }
+}
