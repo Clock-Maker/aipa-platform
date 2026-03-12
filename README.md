@@ -118,11 +118,20 @@ npm.cmd run data:ingest
 
 ## Dados Aeronauticos desta fase (importante)
 
-Os arquivos em `data/aviation/*` sao **dados demonstrativos sinteticos e curados**, inspirados em padroes publicos do dominio aeronautico, para desenvolvimento local.
+## Dados aeronáuticos desta fase
 
-- Nao sao publicacao oficial de autoridade aeronautica.
-- Nao devem ser usados em operacao real.
+A AIPA utiliza, nesta fase, **dados públicos do domínio aeronáutico**, incluindo referências e bases abertas consultadas em fontes como a **ANAC** e outros materiais públicos relevantes ao contexto da aviação.
 
+Esses dados são utilizados para:
+- estruturar contexto operacional
+- apoiar experimentação de fluxos inteligentes
+- testar componentes de análise, rastreabilidade e suporte à decisão
+- desenvolver pipelines locais de tratamento e exploração de dados
+
+**Importante**
+- Os dados são de origem pública, mas podem passar por limpeza, organização e adaptação para uso no projeto.
+- O uso dessas bases no repositório não representa homologação para operação real.
+- Qualquer aplicação em contexto operacional exigiria validação técnica, regulatória e de segurança apropriada.
 ## Como Rodar Localmente
 
 ### Requisitos
