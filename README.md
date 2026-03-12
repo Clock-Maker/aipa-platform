@@ -1,204 +1,192 @@
-# AIPA - AI Pilot Assistance
+# AIPA — AI Pilot Assistance
 
-AIPA (AI Pilot Assistance) e uma plataforma de apoio operacional e informacional para aviacao.
+<p align="center">
+  <strong>Aviation decision-support platform built for operational clarity, contextual intelligence, and explainable assistance.</strong>
+</p>
 
-Importante: AIPA e um sistema de **decision support**. Ele **nao** controla aeronaves e **nao** substitui o julgamento tecnico da tripulacao.
+<p align="center">
+  <img alt="Next.js" src="https://img.shields.io/badge/Next.js-14-black?style=flat-square&logo=nextdotjs" />
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Strict-blue?style=flat-square&logo=typescript" />
+  <img alt="Prisma" src="https://img.shields.io/badge/Prisma-ORM-2D3748?style=flat-square&logo=prisma" />
+  <img alt="SQLite" src="https://img.shields.io/badge/SQLite-Local-003B57?style=flat-square&logo=sqlite" />
+  <img alt="Status" src="https://img.shields.io/badge/Status-Active%20Prototype-0A7EA4?style=flat-square" />
+</p>
 
-## Visao de Produto
+---
 
-- Dashboard operacional com score de prontidao.
-- Assistente contextual com trilha rastreavel.
-- CRUD de checklists, ocorrencias, knowledge base e briefings/notes.
-- Autenticacao local com sessao segura via cookie `httpOnly`.
-- Persistencia local com SQLite + Prisma.
-- Camada de inteligencia com retrieval + safety reasoning explicavel.
+## Overview
 
-## Stack
+**AIPA (AI Pilot Assistance)** is a decision-support platform for aviation operations.
 
-- Frontend: Next.js 14 (App Router), React 18, TypeScript.
-- Backend: Route Handlers (`/api/*`) + Zod.
-- Dados: Prisma + SQLite local (`file:./dev.db`).
-- Auth: JWT com `jose`.
-- Estilo: CSS custom com linguagem visual tecnica/cockpit-inspired.
+It is designed to help organize context, structure operational reasoning, and support information retrieval in complex aviation scenarios — always with a clear principle:
 
-## Arquitetura Atual
+> **support human judgment, never replace it.**
 
-- `src/app`: paginas e APIs.
-- `src/components`: layout, formularios, UI e modulos de produto.
-- `src/lib`: dominio, validacoes, auth, autorizacao, contratos, utilitarios e services.
-- `src/lib/intelligence`: retrieval, safety reasoning, presentation e auditoria.
-- `prisma`: schema e seed.
-- `data/aviation`: manifest e pacotes de dados para ingestao local.
-- `scripts`: setup local, inicializacao de banco e ingestao.
+AIPA is not an autonomous flight system, not an autopilot, and not a pilot replacement.  
+Its purpose is to act as an **operational intelligence layer** that improves clarity, traceability, and structured assistance.
 
-### Safety Reasoning Layer v0
+---
 
-Fluxo implementado no assistente:
+## Product Vision
 
-1. **Retrieval** (`src/lib/intelligence/retrieval.ts`)
-- Busca contexto em knowledge, incidents, checklists, regras, datasets e corpus.
-- Ranqueia relevancia e consolida referencias.
+AIPA is being shaped as a platform that can assist with:
 
-2. **Reasoning** (`src/lib/intelligence/safety-reasoning.ts`)
-- Gera recomendacao estruturada com:
-  - `answer`
-  - `rationale`
-  - `confidence`
-  - `recommendationType`
-  - `citations/references`
-  - `guardrailsApplied`
-- Sinaliza `insufficientEvidence` quando nao ha base suficiente.
+- operational awareness
+- contextual consultation
+- structured support reasoning
+- traceable recommendations
+- technical and procedural knowledge access
+- explainable assistant workflows
 
-3. **Presentation** (`src/lib/intelligence/presentation.ts`)
-- Converte resultado estruturado em resposta textual orientada a decision support.
+The broader idea behind the project is simple:
 
-4. **Audit Trail** (`AssistantRecommendationAudit` + `src/lib/intelligence/audit.ts`)
-- Registra cada recomendacao com rationale, guardrails, confianca, tipo e citacoes.
-- Persistencia transacional junto com `AssistantInteraction` em `/api/assistant/messages`.
+Aviation does not become safer only by adding more automation.  
+It also becomes safer when people can better understand:
 
-## Separacao de Dominios de Conhecimento Aeronautico
+- what is happening,
+- what matters now,
+- what should be checked next,
+- and what should not be assumed.
 
-AIPA separa as fontes em quatro camadas distintas:
+AIPA is being built around that philosophy.
 
-1. **Knowledge base editorial/manual**
-- Conteudo textual curado por produto/ops.
-- Armazenamento: `KnowledgeEntry` (`knowledgeClass = EDITORIAL | MANUAL`).
+---
 
-2. **Datasets estruturados**
-- Registros tabulares/JSON por chave de dataset e `recordKey`.
-- Armazenamento: `StructuredDatasetRecord` + `DataSourceCatalog`.
+## What AIPA Is
 
-3. **Regras operacionais**
-- Regras acionaveis com trigger e recomendacao.
-- Armazenamento: `OperationalRule`.
+- A decision-support platform for aviation
+- A structured assistant for operational and technical context
+- A system focused on explainability and traceable outputs
+- A product that combines software engineering, applied AI, and aviation-oriented reasoning
 
-4. **Incident/occurrence corpora**
-- Corpus historico de licoes e padroes de evento.
-- Armazenamento: `OccurrenceCorpusEntry`.
+## What AIPA Is Not
 
-## Entidades de Dados
+- An autopilot
+- A flight control system
+- A pilot replacement
+- A crash prediction engine
+- A black-box AI making unbounded decisions
 
-- `DataSourceCatalog`: catalogo de fontes importadas (tipo, versao, formato, checksum, proveniencia).
-- `IngestionRun`: trilha de execucao de ingestao (pipeline, status, resumo, erro).
-- `KnowledgeEntry`: base editorial/manual.
-- `StructuredDatasetRecord`: dados estruturados por dataset.
-- `OperationalRule`: regras operacionais versionadas.
-- `OccurrenceCorpusEntry`: corpus de ocorrencias.
-- `AssistantRecommendationAudit`: trilha minima de recomendacoes do assistente.
+---
 
-## Estrategia de Ingestao Local (v1)
+## Public Repository Scope
 
-### Formato e versionamento
+This repository represents the **public-facing platform layer** of AIPA.
 
-- Manifest versionado: `data/aviation/manifest.v1.json`.
-- Cada fonte define: `key`, `type`, `version`, `format`, `provenance`, `file`.
-- `DataSourceCatalog` usa chave composta (`sourceKey`, `version`).
-- `IngestionRun` registra sucesso/falha e resumo de quantidades importadas.
+It is intended to showcase:
+- product direction
+- interface design
+- architecture style
+- modular structure
+- core application experience
 
-### Tipos aceitos nesta fase
+It does **not** expose every internal or experimental layer of the private development environment.
 
-- `EDITORIAL_MANUAL` (`knowledge/*.json`)
-- `STRUCTURED_DATASET` (`datasets/*.json`)
-- `OPERATIONAL_RULESET` (`rules/*.json`)
-- `INCIDENT_CORPUS` (`corpora/*.json`)
+That means this public repository is focused on:
+- platform presentation
+- visible modules
+- selected architectural patterns
+- demonstrable product experience
 
-### Pipeline
+---
 
-1. ler manifest;
-2. registrar `IngestionRun` como `RUNNING`;
-3. importar cada fonte por tipo;
-4. atualizar `DataSourceCatalog.records` + `checksum`;
-5. finalizar run como `SUCCESS` ou `FAILED`.
+## Current Platform Modules
 
-Comando:
+AIPA currently includes an application layer with modules such as:
 
-```powershell
-npm.cmd run data:ingest
-```
+- **Operational Dashboard**
+- **Assistant**
+- **Checklists**
+- **Occurrences / Incident Log**
+- **Knowledge Base**
+- **Briefings & Notes**
+- **Authentication**
+- **Role-aware access patterns**
 
-## Dados Aeronauticos desta fase (importante)
+These modules form the visible product surface of the platform.
 
-## Dados aeronáuticos desta fase
+---
 
-A AIPA utiliza, nesta fase, **dados públicos do domínio aeronáutico**, incluindo referências e bases abertas consultadas em fontes como a **ANAC** e outros materiais públicos relevantes ao contexto da aviação.
+## Assistant Direction
 
-Esses dados são utilizados para:
-- estruturar contexto operacional
-- apoiar experimentação de fluxos inteligentes
-- testar componentes de análise, rastreabilidade e suporte à decisão
-- desenvolver pipelines locais de tratamento e exploração de dados
+One of the central elements of AIPA is the assistant experience.
 
-**Importante**
-- Os dados são de origem pública, mas podem passar por limpeza, organização e adaptação para uso no projeto.
-- O uso dessas bases no repositório não representa homologação para operação real.
-- Qualquer aplicação em contexto operacional exigiria validação técnica, regulatória e de segurança apropriada.
-## Como Rodar Localmente
+The assistant is being designed to provide:
 
-### Requisitos
+- contextual support
+- structured reasoning
+- bounded recommendations
+- evidence-aware responses
+- operationally useful explanations
 
-- Node.js 18+
-- npm 9+
+Instead of behaving like a generic chatbot, the goal is to make it feel more like a **specialized aviation support layer**:
+- clearer,
+- more grounded,
+- more structured,
+- more explainable.
 
-### Fluxo recomendado (PowerShell no Windows)
+---
 
-Se aparecer erro de `npm.ps1` bloqueado, use `npm.cmd`:
+## Design Principles
 
-```powershell
-npm.cmd install
-npm.cmd run setup:local
-npm.cmd run dev
-```
+AIPA is built around a few strong principles:
 
-Aplicacao: [http://localhost:3000](http://localhost:3000)
+- **Explainability over opacity**
+- **Support over autonomy**
+- **Structure over improvisation**
+- **Operational usefulness over novelty**
+- **Human-in-the-loop over black-box confidence**
+- **Traceability over vague AI output**
 
-### O que `setup:local` faz
+These principles shape both the product design and the engineering direction.
 
-- sincroniza schema com `db:init` (internamente executa `prisma db push`)
-- popula dados base (`db:seed`)
-- executa ingestao local (`data:ingest`)
+---
 
-### Credenciais demo
+## Technical Stack
 
-- Admin: `admin@aipa.local` / `AipaDemo@2026`
-- Ops Analyst: `ops@aipa.local` / `AipaDemo@2026`
+The visible platform layer is built with:
 
-Observacao: o perfil `ANALYST` nao possui exclusao de registros nesta fase.
+- **Next.js 14**
+- **React**
+- **TypeScript**
+- **Prisma**
+- **SQLite**
+- **Zod**
 
-## Scripts
+The application is structured around a modular full-stack architecture, with typed services, route handlers, validation boundaries, and a UI focused on technical clarity.
 
-- `npm run dev`: ambiente de desenvolvimento.
-- `npm run build`: build de producao.
-- `npm run start`: start em modo producao.
-- `npm run lint`: lint.
-- `npm run clean:next`: limpa artefatos locais de build.
-- `npm run db:init`: sincroniza schema local com Prisma.
-- `npm run db:seed`: popula dados base do produto.
-- `npm run data:ingest`: importa pacote aeronautico local versionado.
-- `npm run setup:local`: setup local completo (`db:init + db:seed + data:ingest`).
-- `npm run db:push`: push do schema Prisma.
-- `npm run db:studio`: Prisma Studio.
+---
 
-## Validacao de Qualidade
+## Interface Style
 
-Executado nesta fase:
+AIPA uses a visual language intentionally oriented toward a **technical B2B aviation software** feel:
 
-```bash
-npm run lint
-npm run build
-```
+- high-contrast dark interface
+- calm but premium gradients
+- structured cards and panels
+- emphasis on clarity over visual noise
+- strong separation between operational blocks
+- interface intended to feel reliable, not playful
 
-## Estrada de Evolucao
+---
 
-- safety reasoning v1 com politicas por cenario e score explicavel por regra;
-- trilha de auditoria expandida por entidade e por mudanca de status;
-- RBAC configuravel por perfil no banco;
-- migracao opcional para PostgreSQL quando houver necessidade de escala/concurrency;
-- testes automatizados (unitarios, integracao e E2E).
+## Example Use Cases
 
-## Posicionamento Final
+The platform direction includes use cases such as:
 
-AIPA e uma plataforma de inteligencia assistiva para apoio operacional.
+- organizing operational priorities
+- consulting contextual information faster
+- supporting incident traceability
+- surfacing structured assistant reasoning
+- providing bounded technical/procedural guidance
+- helping users interpret complex operational situations
 
-- organiza informacao critica;
-- melhora rastreabilidade e preparacao;
-- apoia decisao humana sem automacao de controle de aeronave.
+---
+
+## Screenshots
+
+> Replace the image paths below with your real screenshots.
+
+### Dashboard
+```md
+![AIPA Dashboard](./assets/screenshots/dashboard.png)
